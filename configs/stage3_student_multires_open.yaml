@@ -1,0 +1,46 @@
+seed: 7
+device: cuda
+output_dir: repro_outputs/stage3_student_multires
+resume: repro_outputs/stage2_student_224/checkpoint_last.pt
+
+dataset:
+  kind: csv
+  path: /datasets/public-vision/train_images.csv
+  root: /datasets/public-vision
+  path_column: path
+
+student:
+  architecture: eupe_vitt16
+  pretrained: false
+
+teachers:
+  - name: stage1_proxy
+    kind: eupe
+    architecture: eupe_vitl16
+    pretrained: false
+    checkpoint: repro_outputs/stage1_proxy/checkpoint_last.pt
+    weight: 1.0
+    normalization: imagenet
+
+training:
+  image_size: 224
+  resolutions: [128, 160, 192, 224, 256, 320, 384, 448, 512]
+  batch_size: 256
+  num_workers: 16
+  max_new_steps: 100000
+  log_every: 50
+  save_every: 10000
+  precision: bf16
+  max_grad_norm: 1.0
+
+optimizer:
+  lr: 5.0e-5
+  weight_decay: 0.05
+  betas: [0.9, 0.95]
+
+loss:
+  kind: smooth_l1
+  beta: 1.0
+  l2_normalize: true
+  cls_weight: 1.0
+  patch_weight: 1.0

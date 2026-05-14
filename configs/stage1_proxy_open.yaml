@@ -1,0 +1,60 @@
+seed: 7
+device: cuda
+output_dir: repro_outputs/stage1_proxy
+
+dataset:
+  kind: csv
+  path: /datasets/public-vision/train_images.csv
+  root: /datasets/public-vision
+  path_column: path
+
+student:
+  # Proxy teacher replacement. Use eupe_vitb16/eupe_vits16 first if GPU memory is limited.
+  architecture: eupe_vitl16
+  pretrained: false
+
+teachers:
+  - name: dinov2_vitl14_reg
+    kind: torch_hub
+    repo: facebookresearch/dinov2
+    model: dinov2_vitl14_reg
+    pretrained: true
+    source: github
+    weight: 1.5
+    normalization: imagenet
+
+  - name: openclip_vitl14_laion2b
+    kind: open_clip
+    model_name: ViT-L-14
+    pretrained: laion2b_s32b_b82k
+    weight: 1.0
+    normalization: clip
+
+  - name: convnext_base_imagenet
+    kind: torchvision
+    name: convnext_base
+    weights: IMAGENET1K_V1
+    weight: 0.5
+    normalization: imagenet
+
+training:
+  image_size: 224
+  batch_size: 256
+  num_workers: 16
+  max_steps: 100000
+  log_every: 50
+  save_every: 5000
+  precision: bf16
+  max_grad_norm: 1.0
+
+optimizer:
+  lr: 1.0e-4
+  weight_decay: 0.05
+  betas: [0.9, 0.95]
+
+loss:
+  kind: smooth_l1
+  beta: 1.0
+  l2_normalize: true
+  cls_weight: 1.0
+  patch_weight: 1.0

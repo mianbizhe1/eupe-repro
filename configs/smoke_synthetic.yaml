@@ -1,0 +1,40 @@
+seed: 7
+device: cpu
+output_dir: repro_outputs/smoke
+
+dataset:
+  kind: synthetic
+  length: 16
+  seed: 11
+
+student:
+  architecture: eupe_vitt16
+  pretrained: false
+
+teachers:
+  - name: random_eupe_vits16
+    kind: eupe
+    architecture: eupe_vits16
+    pretrained: false
+    weight: 1.0
+    normalization: imagenet
+
+training:
+  image_size: 64
+  batch_size: 2
+  num_workers: 0
+  max_steps: 2
+  log_every: 1
+  save_every: 2
+  precision: fp32
+
+optimizer:
+  lr: 1.0e-4
+  weight_decay: 0.05
+
+loss:
+  kind: smooth_l1
+  beta: 1.0
+  l2_normalize: true
+  cls_weight: 1.0
+  patch_weight: 1.0
